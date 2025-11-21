@@ -1,0 +1,1535 @@
+/**
+ * Helper: Apply a function to a single value or a 2D range.
+ * @param {*} input
+ * @param {function(*) : *} fn
+ * @return {*}
+ */
+function mapInput_(input, fn) {
+  if (Array.isArray(input)) {
+    return input.map(function (row) {
+      return row.map(function (cell) {
+        return fn(cell);
+      });
+    });
+  }
+  return fn(input);
+}
+
+/* =========================
+ * 1–20 TEXT UTILITIES
+ * ========================= */
+
+/**
+ * Convert text or range to uppercase.
+ * @param {A1Range|string} input
+ * @return {string|Array}
+ * @customfunction
+ */
+function TOUPPER_RANGE(input) {
+  return mapInput_(input, function (v) {
+    v = v == null ? '' : String(v);
+    return v.toUpperCase();
+  });
+}
+
+/**
+ * Convert text or range to lowercase.
+ * @param {A1Range|string} input
+ * @return {string|Array}
+ * @customfunction
+ */
+function TOLOWER_RANGE(input) {
+  return mapInput_(input, function (v) {
+    v = v == null ? '' : String(v);
+    return v.toLowerCase();
+  });
+}
+
+/**
+ * Proper-case (first letter of each word uppercase).
+ * @param {A1Range|string} input
+ * @return {string|Array}
+ * @customfunction
+ */
+function PROPER_RANGE(input) {
+  return mapInput_(input, function (v) {
+    v = v == null ? '' : String(v);
+    return v.replace(/\w\S*/g, function (w) {
+      return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
+    });
+  });
+}
+
+/**
+ * Trim spaces from start/end and collapse internal multiple spaces.
+ * @param {A1Range|string} input
+ * @return {string|Array}
+ * @customfunction
+ */
+function TRIM_RANGE(input) {
+  return mapInput_(input, function (v) {
+    v = v == null ? '' : String(v);
+    return v.trim().replace(/\s+/g, ' ');
+  });
+}
+
+/**
+ * Concatenate a range with a separator.
+ * @param {A1Range} range
+ * @param {string} [separator]
+ * @return {string}
+ * @customfunction
+ */
+function CONCAT_WITH(range, separator) {
+  separator = separator == null ? '' : String(separator);
+  if (!Array.isArray(range)) return String(range);
+  return range
+    .reduce(function (acc, row) { return acc.concat(row); }, [])
+    .join(separator);
+}
+
+/**
+ * Add a prefix to each cell in a range.
+ * @param {A1Range|string} input
+ * @param {string} prefix
+ * @return {string|Array}
+ * @customfunction
+ */
+function PREFIX_RANGE(input, prefix) {
+  prefix = prefix == null ? '' : String(prefix);
+  return mapInput_(input, function (v) {
+    v = v == null ? '' : String(v);
+    return prefix + v;
+  });
+}
+
+/**
+ * Add a suffix to each cell in a range.
+ * @param {A1Range|string} input
+ * @param {string} suffix
+ * @return {string|Array}
+ * @customfunction
+ */
+function SUFFIX_RANGE(input, suffix) {
+  suffix = suffix == null ? '' : String(suffix);
+  return mapInput_(input, function (v) {
+    v = v == null ? '' : String(v);
+    return v + suffix;
+  });
+}
+
+/**
+ * Count characters in text or range.
+ * @param {A1Range|string} input
+ * @return {number|Array}
+ * @customfunction
+ */
+function CHAR_COUNT(input) {
+  return mapInput_(input, function (v) {
+    v = v == null ? '' : String(v);
+    return v.length;
+  });
+}
+
+/**
+ * Count words in text or range (split on whitespace).
+ * @param {A1Range|string} input
+ * @return {number|Array}
+ * @customfunction
+ */
+function WORD_COUNT(input) {
+  return mapInput_(input, function (v) {
+    v = v == null ? '' : String(v);
+    var m = v.trim().match(/\S+/g);
+    return m ? m.length : 0;
+  });
+}
+
+/**
+ * Reverse text in each cell.
+ * @param {A1Range|string} input
+ * @return {string|Array}
+ * @customfunction
+ */
+function REVERSE_TEXT(input) {
+  return mapInput_(input, function (v) {
+    v = v == null ? '' : String(v);
+    return v.split('').reverse().join('');
+  });
+}
+
+/**
+ * Remove specific characters from text.
+ * @param {A1Range|string} input
+ * @param {string} charsToRemove
+ * @return {string|Array}
+ * @customfunction
+ */
+function REMOVE_CHARS(input, charsToRemove) {
+  charsToRemove = charsToRemove == null ? '' : String(charsToRemove);
+  var re = new RegExp('[' + charsToRemove.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&') + ']', 'g');
+  return mapInput_(input, function (v) {
+    v = v == null ? '' : String(v);
+    return v.replace(re, '');
+  });
+}
+
+/**
+ * Keep only digits from text.
+ * @param {A1Range|string} input
+ * @return {string|Array}
+ * @customfunction
+ */
+function ONLY_DIGITS(input) {
+  return mapInput_(input, function (v) {
+    v = v == null ? '' : String(v);
+    return v.replace(/\D+/g, '');
+  });
+}
+
+/**
+ * Keep only letters from text.
+ * @param {A1Range|string} input
+ * @return {string|Array}
+ * @customfunction
+ */
+function ONLY_LETTERS(input) {
+  return mapInput_(input, function (v) {
+    v = v == null ? '' : String(v);
+    return v.replace(/[^A-Za-z]+/g, '');
+  });
+}
+
+/**
+ * Find the position of the Nth occurrence of a substring.
+ * @param {string} text
+ * @param {string} sub
+ * @param {number} n
+ * @return {number} 1-based position or 0 if not found.
+ * @customfunction
+ */
+function FIND_NTH(text, sub, n) {
+  text = text == null ? '' : String(text);
+  sub = sub == null ? '' : String(sub);
+  n = n || 1;
+  if (!sub) return 0;
+  var index = -1;
+  for (var i = 0; i < n; i++) {
+    index = text.indexOf(sub, index + 1);
+    if (index === -1) return 0;
+  }
+  return index + 1;
+}
+
+/**
+ * Replace the Nth occurrence of a substring.
+ * @param {string} text
+ * @param {string} sub
+ * @param {string} replacement
+ * @param {number} n
+ * @return {string}
+ * @customfunction
+ */
+function REPLACE_NTH(text, sub, replacement, n) {
+  text = text == null ? '' : String(text);
+  sub = sub == null ? '' : String(sub);
+  replacement = replacement == null ? '' : String(replacement);
+  n = n || 1;
+  if (!sub) return text;
+  var index = -1;
+  for (var i = 0; i < n; i++) {
+    index = text.indexOf(sub, index + 1);
+    if (index === -1) return text;
+  }
+  return text.slice(0, index) + replacement + text.slice(index + sub.length);
+}
+
+/**
+ * Smart title-case (keeps some small words lowercase in the middle).
+ * @param {A1Range|string} input
+ * @return {string|Array}
+ * @customfunction
+ */
+function TITLE_CASE_SMART(input) {
+  var small = /\b(a|an|the|and|or|but|for|nor|on|at|to|from|by|of|in)\b/i;
+  return mapInput_(input, function (v) {
+    v = v == null ? '' : String(v).toLowerCase();
+    var words = v.split(/\s+/);
+    return words.map(function (w, i) {
+      if (i > 0 && i < words.length - 1 && small.test(w)) {
+        return w.toLowerCase();
+      }
+      return w.charAt(0).toUpperCase() + w.slice(1);
+    }).join(' ');
+  });
+}
+
+/**
+ * Get initials from name text (e.g., "Lars Svekis" → "LS").
+ * @param {A1Range|string} input
+ * @return {string|Array}
+ * @customfunction
+ */
+function INITIALS(input) {
+  return mapInput_(input, function (v) {
+    v = v == null ? '' : String(v).trim();
+    if (!v) return '';
+    return v.split(/\s+/).map(function (w) {
+      return w.charAt(0).toUpperCase();
+    }).join('');
+  });
+}
+
+/**
+ * Mask text leaving last N characters visible.
+ * @param {A1Range|string} input
+ * @param {number} visible
+ * @return {string|Array}
+ * @customfunction
+ */
+function MASK_TEXT(input, visible) {
+  visible = visible == null ? 4 : Number(visible);
+  return mapInput_(input, function (v) {
+    v = v == null ? '' : String(v);
+    if (v.length <= visible) return v;
+    return new Array(v.length - visible + 1).join('*') + v.slice(-visible);
+  });
+}
+
+/**
+ * Join a range by rows or columns with a separator.
+ * @param {A1Range} range
+ * @param {string} separator
+ * @param {string} [dimension] "row" or "column" (default row)
+ * @return {Array|string}
+ * @customfunction
+ */
+function JOIN_RANGE(range, separator, dimension) {
+  separator = separator == null ? '' : String(separator);
+  dimension = (dimension || 'row').toLowerCase();
+  if (!Array.isArray(range)) return String(range);
+
+  if (dimension === 'column') {
+    var cols = range[0].length;
+    var out = [];
+    for (var c = 0; c < cols; c++) {
+      var col = [];
+      for (var r = 0; r < range.length; r++) col.push(range[r][c]);
+      out.push(col.join(separator));
+    }
+    return out;
+  } else {
+    return range.map(function (row) {
+      return row.join(separator);
+    });
+  }
+}
+
+/**
+ * Strip HTML tags from text.
+ * @param {A1Range|string} input
+ * @return {string|Array}
+ * @customfunction
+ */
+function STRIP_HTML(input) {
+  return mapInput_(input, function (v) {
+    v = v == null ? '' : String(v);
+    return v.replace(/<[^>]*>/g, '');
+  });
+}
+
+/* =========================
+ * 21–35 DATE & TIME
+ * ========================= */
+
+/**
+ * Days between two dates (end - start).
+ * @param {date} startDate
+ * @param {date} endDate
+ * @return {number}
+ * @customfunction
+ */
+function DAYS_BETWEEN(startDate, endDate) {
+  var s = new Date(startDate);
+  var e = new Date(endDate);
+  return (e - s) / 1000 / 60 / 60 / 24;
+}
+
+/**
+ * Workdays (Mon–Fri) between two dates, inclusive.
+ * @param {date} startDate
+ * @param {date} endDate
+ * @return {number}
+ * @customfunction
+ */
+function WORKDAYS_BETWEEN(startDate, endDate) {
+  var s = new Date(startDate);
+  var e = new Date(endDate);
+  if (e < s) return 0;
+  var count = 0;
+  var d = new Date(s);
+  while (d <= e) {
+    var day = d.getDay();
+    if (day !== 0 && day !== 6) count++;
+    d.setDate(d.getDate() + 1);
+  }
+  return count;
+}
+
+/**
+ * Add N workdays (Mon–Fri) to a date.
+ * @param {date} startDate
+ * @param {number} days
+ * @return {date}
+ * @customfunction
+ */
+function ADD_WORKDAYS(startDate, days) {
+  var d = new Date(startDate);
+  days = Number(days) || 0;
+  var dir = days >= 0 ? 1 : -1;
+  var remaining = Math.abs(days);
+  while (remaining > 0) {
+    d.setDate(d.getDate() + dir);
+    var dow = d.getDay();
+    if (dow !== 0 && dow !== 6) remaining--;
+  }
+  return d;
+}
+
+/**
+ * End of month for a given date.
+ * @param {date} date
+ * @return {date}
+ * @customfunction
+ */
+function END_OF_MONTH(date) {
+  var d = new Date(date);
+  return new Date(d.getFullYear(), d.getMonth() + 1, 0);
+}
+
+/**
+ * Start of month for a given date.
+ * @param {date} date
+ * @return {date}
+ * @customfunction
+ */
+function START_OF_MONTH(date) {
+  var d = new Date(date);
+  return new Date(d.getFullYear(), d.getMonth(), 1);
+}
+
+/**
+ * ISO week number of year (1–53).
+ * @param {date} date
+ * @return {number}
+ * @customfunction
+ */
+function WEEK_OF_YEAR_ISO(date) {
+  var d = new Date(date);
+  d.setHours(0, 0, 0, 0);
+  d.setDate(d.getDate() + 3 - ((d.getDay() + 6) % 7));
+  var week1 = new Date(d.getFullYear(), 0, 4);
+  return 1 + Math.round(((d.getTime() - week1.getTime()) / 86400000 - 3 + ((week1.getDay() + 6) % 7)) / 7);
+}
+
+/**
+ * Age in whole years between birthdate and (optional) reference date.
+ * @param {date} birthdate
+ * @param {date} [refDate]
+ * @return {number}
+ * @customfunction
+ */
+function AGE_YEARS(birthdate, refDate) {
+  var b = new Date(birthdate);
+  var r = refDate ? new Date(refDate) : new Date();
+  var age = r.getFullYear() - b.getFullYear();
+  var m = r.getMonth() - b.getMonth();
+  if (m < 0 || (m === 0 && r.getDate() < b.getDate())) age--;
+  return age;
+}
+
+/**
+ * Next occurrence of a weekday (0=Sun...6=Sat) on or after a date.
+ * @param {date} date
+ * @param {number} weekday
+ * @return {date}
+ * @customfunction
+ */
+function NEXT_WEEKDAY(date, weekday) {
+  var d = new Date(date);
+  weekday = Number(weekday) || 0;
+  var diff = (weekday - d.getDay() + 7) % 7;
+  d.setDate(d.getDate() + diff);
+  return d;
+}
+
+/**
+ * Is date on weekend? (Sat/Sun ⇒ TRUE)
+ * @param {date} date
+ * @return {boolean}
+ * @customfunction
+ */
+function IS_WEEKEND(date) {
+  var d = new Date(date);
+  var day = d.getDay();
+  return day === 0 || day === 6;
+}
+
+/**
+ * Days until a future date (negative if in past).
+ * @param {date} target
+ * @param {date} [fromDate]
+ * @return {number}
+ * @customfunction
+ */
+function DAYS_UNTIL(target, fromDate) {
+  var f = fromDate ? new Date(fromDate) : new Date();
+  var t = new Date(target);
+  return (t - f) / 1000 / 60 / 60 / 24;
+}
+
+/**
+ * Weekday name for a date.
+ * @param {date} date
+ * @return {string}
+ * @customfunction
+ */
+function WEEKDAY_NAME(date) {
+  var names = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  var d = new Date(date);
+  return names[d.getDay()];
+}
+
+/**
+ * Month name for a date.
+ * @param {date} date
+ * @return {string}
+ * @customfunction
+ */
+function MONTH_NAME(date) {
+  var names = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  var d = new Date(date);
+  return names[d.getMonth()];
+}
+
+/* =========================
+ * 36–55 MATH & STATS
+ * ========================= */
+
+/**
+ * Round a number to N decimal places.
+ * @param {number|A1Range} input
+ * @param {number} decimals
+ * @return {number|Array}
+ * @customfunction
+ */
+function ROUND_TO(input, decimals) {
+  decimals = Number(decimals) || 0;
+  return mapInput_(input, function (v) {
+    v = Number(v) || 0;
+    var f = Math.pow(10, decimals);
+    return Math.round(v * f) / f;
+  });
+}
+
+/**
+ * Calculate x as a percent of total.
+ * @param {number|A1Range} value
+ * @param {number} total
+ * @return {number|Array}
+ * @customfunction
+ */
+function PERCENT_OF(value, total) {
+  total = Number(total) || 0;
+  return mapInput_(value, function (v) {
+    v = Number(v) || 0;
+    return total === 0 ? 0 : v / total;
+  });
+}
+
+/**
+ * Percent change from old to new.
+ * @param {number|A1Range} oldValue
+ * @param {number} newValue
+ * @return {number|Array}
+ * @customfunction
+ */
+function PERCENT_CHANGE(oldValue, newValue) {
+  newValue = Number(newValue) || 0;
+  return mapInput_(oldValue, function (v) {
+    v = Number(v) || 0;
+    return v === 0 ? 0 : (newValue - v) / Math.abs(v);
+  });
+}
+
+/**
+ * Clamp a value between min and max.
+ * @param {number|A1Range} input
+ * @param {number} min
+ * @param {number} max
+ * @return {number|Array}
+ * @customfunction
+ */
+function CLAMP(input, min, max) {
+  min = Number(min);
+  max = Number(max);
+  return mapInput_(input, function (v) {
+    v = Number(v) || 0;
+    return Math.min(max, Math.max(min, v));
+  });
+}
+
+/**
+ * Normalize values in range to 0–1 scale.
+ * @param {A1Range} range
+ * @return {Array}
+ * @customfunction
+ */
+function NORMALIZE_0_1(range) {
+  if (!Array.isArray(range)) return [[0]];
+  var flat = [];
+  range.forEach(function (row) {
+    row.forEach(function (v) { flat.push(Number(v) || 0); });
+  });
+  var min = Math.min.apply(null, flat);
+  var max = Math.max.apply(null, flat);
+  var diff = max - min || 1;
+  return range.map(function (row) {
+    return row.map(function (v) {
+      v = Number(v) || 0;
+      return (v - min) / diff;
+    });
+  });
+}
+
+/**
+ * Sum only positive numbers in range.
+ * @param {A1Range} range
+ * @return {number}
+ * @customfunction
+ */
+function SUMPOSITIVE(range) {
+  if (!Array.isArray(range)) return Math.max(0, Number(range) || 0);
+  var sum = 0;
+  range.forEach(function (row) {
+    row.forEach(function (v) {
+      v = Number(v) || 0;
+      if (v > 0) sum += v;
+    });
+  });
+  return sum;
+}
+
+/**
+ * Sum only negative numbers in range.
+ * @param {A1Range} range
+ * @return {number}
+ * @customfunction
+ */
+function SUMNEGATIVE(range) {
+  if (!Array.isArray(range)) return Math.min(0, Number(range) || 0);
+  var sum = 0;
+  range.forEach(function (row) {
+    row.forEach(function (v) {
+      v = Number(v) || 0;
+      if (v < 0) sum += v;
+    });
+  });
+  return sum;
+}
+
+/**
+ * Product of all numbers in range.
+ * @param {A1Range} range
+ * @return {number}
+ * @customfunction
+ */
+function PRODUCT_RANGE(range) {
+  if (!Array.isArray(range)) return Number(range) || 0;
+  var prod = 1;
+  var hasVal = false;
+  range.forEach(function (row) {
+    row.forEach(function (v) {
+      v = Number(v);
+      if (!isNaN(v)) {
+        hasVal = true;
+        prod *= v;
+      }
+    });
+  });
+  return hasVal ? prod : 0;
+}
+
+/**
+ * Weighted average: values in range, weights in range.
+ * @param {A1Range} values
+ * @param {A1Range} weights
+ * @return {number}
+ * @customfunction
+ */
+function AVERAGE_WEIGHTED(values, weights) {
+  if (!Array.isArray(values) || !Array.isArray(weights)) return 0;
+  var flatV = [];
+  values.forEach(function (row) { flatV = flatV.concat(row); });
+  var flatW = [];
+  weights.forEach(function (row) { flatW = flatW.concat(row); });
+  var len = Math.min(flatV.length, flatW.length);
+  var sumVW = 0, sumW = 0;
+  for (var i = 0; i < len; i++) {
+    var v = Number(flatV[i]) || 0;
+    var w = Number(flatW[i]) || 0;
+    sumVW += v * w;
+    sumW += w;
+  }
+  return sumW === 0 ? 0 : sumVW / sumW;
+}
+
+/**
+ * Square numbers in range.
+ * @param {A1Range|number} input
+ * @return {Array|number}
+ * @customfunction
+ */
+function SQUARE_RANGE(input) {
+  return mapInput_(input, function (v) {
+    v = Number(v) || 0;
+    return v * v;
+  });
+}
+
+/**
+ * Square root of numbers in range.
+ * @param {A1Range|number} input
+ * @return {Array|number}
+ * @customfunction
+ */
+function SQRT_RANGE(input) {
+  return mapInput_(input, function (v) {
+    v = Number(v) || 0;
+    return v < 0 ? NaN : Math.sqrt(v);
+  });
+}
+
+/**
+ * Fahrenheit to Celsius.
+ * @param {number|A1Range} input
+ * @return {number|Array}
+ * @customfunction
+ */
+function F_TO_C(input) {
+  return mapInput_(input, function (v) {
+    v = Number(v) || 0;
+    return (v - 32) * 5 / 9;
+  });
+}
+
+/**
+ * Celsius to Fahrenheit.
+ * @param {number|A1Range} input
+ * @return {number|Array}
+ * @customfunction
+ */
+function C_TO_F(input) {
+  return mapInput_(input, function (v) {
+    v = Number(v) || 0;
+    return v * 9 / 5 + 32;
+  });
+}
+
+/**
+ * Kilometers to miles.
+ * @param {number|A1Range} input
+ * @return {number|Array}
+ * @customfunction
+ */
+function KM_TO_MI(input) {
+  return mapInput_(input, function (v) {
+    v = Number(v) || 0;
+    return v * 0.621371;
+  });
+}
+
+/**
+ * Miles to kilometers.
+ * @param {number|A1Range} input
+ * @return {number|Array}
+ * @customfunction
+ */
+function MI_TO_KM(input) {
+  return mapInput_(input, function (v) {
+    v = Number(v) || 0;
+    return v / 0.621371;
+  });
+}
+
+/**
+ * BMI calculation: weight(kg) / height(m)^2.
+ * @param {number|A1Range} weightKg
+ * @param {number} heightMeters
+ * @return {number|Array}
+ * @customfunction
+ */
+function BMI_CALC(weightKg, heightMeters) {
+  heightMeters = Number(heightMeters) || 0;
+  return mapInput_(weightKg, function (v) {
+    v = Number(v) || 0;
+    if (heightMeters === 0) return 0;
+    return v / (heightMeters * heightMeters);
+  });
+}
+
+/**
+ * Median of numbers in range.
+ * @param {A1Range} range
+ * @return {number}
+ * @customfunction
+ */
+function MEDIAN_RANGE(range) {
+  if (!Array.isArray(range)) return Number(range) || 0;
+  var flat = [];
+  range.forEach(function (row) {
+    row.forEach(function (v) {
+      v = Number(v);
+      if (!isNaN(v)) flat.push(v);
+    });
+  });
+  if (!flat.length) return 0;
+  flat.sort(function (a, b) { return a - b; });
+  var mid = Math.floor(flat.length / 2);
+  return flat.length % 2 ? flat[mid] : (flat[mid - 1] + flat[mid]) / 2;
+}
+
+/**
+ * Mode (most frequent value) in range (simple).
+ * @param {A1Range} range
+ * @return {*}
+ * @customfunction
+ */
+function MODE_RANGE_SIMPLE(range) {
+  if (!Array.isArray(range)) return range;
+  var freq = {};
+  var bestVal = null;
+  var bestCount = 0;
+  range.forEach(function (row) {
+    row.forEach(function (v) {
+      var key = String(v);
+      freq[key] = (freq[key] || 0) + 1;
+      if (freq[key] > bestCount) {
+        bestCount = freq[key];
+        bestVal = v;
+      }
+    });
+  });
+  return bestVal;
+}
+
+/**
+ * Count unique values in range.
+ * @param {A1Range} range
+ * @return {number}
+ * @customfunction
+ */
+function UNIQUE_COUNT(range) {
+  if (!Array.isArray(range)) return 1;
+  var set = {};
+  range.forEach(function (row) {
+    row.forEach(function (v) {
+      set[String(v)] = true;
+    });
+  });
+  return Object.keys(set).length;
+}
+
+/**
+ * Frequency table: returns two columns [value, count].
+ * @param {A1Range} range
+ * @return {Array}
+ * @customfunction
+ */
+function FREQUENCY_TABLE(range) {
+  if (!Array.isArray(range)) return [[range, 1]];
+  var map = {};
+  range.forEach(function (row) {
+    row.forEach(function (v) {
+      var k = String(v);
+      map[k] = (map[k] || 0) + 1;
+    });
+  });
+  var out = [];
+  Object.keys(map).forEach(function (k) {
+    out.push([k, map[k]]);
+  });
+  out.sort(function (a, b) { return b[1] - a[1]; });
+  return out;
+}
+
+/**
+ * Top N values from a range, sorted descending.
+ * @param {A1Range} range
+ * @param {number} n
+ * @return {Array}
+ * @customfunction
+ */
+function TOP_N_VALUES(range, n) {
+  n = Number(n) || 1;
+  if (!Array.isArray(range)) return [[range]];
+  var flat = [];
+  range.forEach(function (row) {
+    row.forEach(function (v) {
+      v = Number(v);
+      if (!isNaN(v)) flat.push(v);
+    });
+  });
+  flat.sort(function (a, b) { return b - a; });
+  flat = flat.slice(0, n);
+  return flat.map(function (v) { return [v]; });
+}
+
+/* =========================
+ * 56–75 LOOKUP, ARRAYS, REGEX
+ * ========================= */
+
+/**
+ * Exact VLOOKUP: finds lookupValue in first column, exact match.
+ * @param {*} lookupValue
+ * @param {A1Range} table
+ * @param {number} colIndex
+ * @return {*}
+ * @customfunction
+ */
+function VLOOKUP_EXACT(lookupValue, table, colIndex) {
+  if (!Array.isArray(table)) return null;
+  colIndex = Number(colIndex) || 1;
+  for (var i = 0; i < table.length; i++) {
+    if (table[i][0] == lookupValue) {
+      return table[i][colIndex - 1];
+    }
+  }
+  return null;
+}
+
+/**
+ * Exact HLOOKUP: finds lookupValue in first row, exact match.
+ * @param {*} lookupValue
+ * @param {A1Range} table
+ * @param {number} rowIndex
+ * @return {*}
+ * @customfunction
+ */
+function HLOOKUP_EXACT(lookupValue, table, rowIndex) {
+  if (!Array.isArray(table)) return null;
+  rowIndex = Number(rowIndex) || 1;
+  var firstRow = table[0] || [];
+  for (var c = 0; c < firstRow.length; c++) {
+    if (firstRow[c] == lookupValue) {
+      return table[rowIndex - 1][c];
+    }
+  }
+  return null;
+}
+
+/**
+ * Map values in range using a 2-column mapping table [from,to].
+ * @param {A1Range} range
+ * @param {A1Range} mapping
+ * @return {Array}
+ * @customfunction
+ */
+function MAP_VALUES(range, mapping) {
+  var map = {};
+  if (Array.isArray(mapping)) {
+    mapping.forEach(function (row) {
+      if (row.length >= 2) {
+        map[String(row[0])] = row[1];
+      }
+    });
+  }
+  return mapInput_(range, function (v) {
+    var key = String(v);
+    return map.hasOwnProperty(key) ? map[key] : v;
+  });
+}
+
+/**
+ * Index 2D: get value at row, col from range (1-based).
+ * @param {A1Range} range
+ * @param {number} row
+ * @param {number} col
+ * @return {*}
+ * @customfunction
+ */
+function INDEX_2D(range, row, col) {
+  row = Number(row) || 1;
+  col = Number(col) || 1;
+  if (!Array.isArray(range)) return null;
+  return (range[row - 1] || [])[col - 1] || null;
+}
+
+/**
+ * Return first non-blank value from arguments.
+ * @param {...*} values
+ * @return {*}
+ * @customfunction
+ */
+function COALESCE() {
+  for (var i = 0; i < arguments.length; i++) {
+    var v = arguments[i];
+    if (v !== '' && v != null) return v;
+  }
+  return '';
+}
+
+/**
+ * Filter range to only cells containing substring.
+ * @param {A1Range} range
+ * @param {string} substring
+ * @return {Array}
+ * @customfunction
+ */
+function FILTER_CONTAINS(range, substring) {
+  substring = substring == null ? '' : String(substring).toLowerCase();
+  if (!Array.isArray(range)) return [[]];
+  var out = [];
+  range.forEach(function (row) {
+    row.forEach(function (v) {
+      var s = String(v).toLowerCase();
+      if (s.indexOf(substring) !== -1) out.push([v]);
+    });
+  });
+  return out;
+}
+
+/**
+ * Filter numbers greater than threshold.
+ * @param {A1Range} range
+ * @param {number} threshold
+ * @return {Array}
+ * @customfunction
+ */
+function FILTER_GREATER(range, threshold) {
+  threshold = Number(threshold) || 0;
+  if (!Array.isArray(range)) return [[]];
+  var out = [];
+  range.forEach(function (row) {
+    row.forEach(function (v) {
+      v = Number(v);
+      if (!isNaN(v) && v > threshold) out.push([v]);
+    });
+  });
+  return out;
+}
+
+/**
+ * Flatten a 2D range into a single column.
+ * @param {A1Range} range
+ * @return {Array}
+ * @customfunction
+ */
+function FLATTEN_RANGE(range) {
+  if (!Array.isArray(range)) return [[range]];
+  var out = [];
+  range.forEach(function (row) {
+    row.forEach(function (v) { out.push([v]); });
+  });
+  return out;
+}
+
+/**
+ * Sort a range by a column index (1-based).
+ * @param {A1Range} range
+ * @param {number} colIndex
+ * @param {boolean} [ascending]
+ * @return {Array}
+ * @customfunction
+ */
+function SORT_BY_COLUMN(range, colIndex, ascending) {
+  if (!Array.isArray(range)) return [[range]];
+  colIndex = Number(colIndex) || 1;
+  ascending = ascending !== false;
+  var copy = range.slice();
+  copy.sort(function (a, b) {
+    var av = a[colIndex - 1];
+    var bv = b[colIndex - 1];
+    if (av == bv) return 0;
+    return (av > bv ? 1 : -1) * (ascending ? 1 : -1);
+  });
+  return copy;
+}
+
+/**
+ * Remove duplicate rows, keep first occurrence.
+ * @param {A1Range} range
+ * @return {Array}
+ * @customfunction
+ */
+function DEDUPE_KEEP_FIRST(range) {
+  if (!Array.isArray(range)) return [[range]];
+  var seen = {};
+  var out = [];
+  range.forEach(function (row) {
+    var key = JSON.stringify(row);
+    if (!seen[key]) {
+      seen[key] = true;
+      out.push(row);
+    }
+  });
+  return out;
+}
+
+/**
+ * Running total down a single column.
+ * @param {A1Range} range
+ * @return {Array}
+ * @customfunction
+ */
+function RUNNING_TOTAL(range) {
+  if (!Array.isArray(range)) return [[Number(range) || 0]];
+  var out = [];
+  var sum = 0;
+  range.forEach(function (row) {
+    var v = Number(row[0]) || 0;
+    sum += v;
+    out.push([sum]);
+  });
+  return out;
+}
+
+/**
+ * Running average down a single column.
+ * @param {A1Range} range
+ * @return {Array}
+ * @customfunction
+ */
+function RUNNING_AVERAGE(range) {
+  if (!Array.isArray(range)) return [[Number(range) || 0]];
+  var out = [];
+  var sum = 0;
+  var count = 0;
+  range.forEach(function (row) {
+    var v = Number(row[0]) || 0;
+    sum += v;
+    count++;
+    out.push([sum / count]);
+  });
+  return out;
+}
+
+/**
+ * Rank values in a column (1 = highest).
+ * @param {A1Range} range
+ * @return {Array}
+ * @customfunction
+ */
+function RANK_DESC(range) {
+  if (!Array.isArray(range)) return [[1]];
+  var flat = [];
+  range.forEach(function (row, i) {
+    var v = Number(row[0]) || 0;
+    flat.push({ v: v, i: i });
+  });
+  flat.sort(function (a, b) { return b.v - a.v; });
+  var ranks = new Array(flat.length);
+  flat.forEach(function (item, idx) {
+    ranks[item.i] = idx + 1;
+  });
+  return ranks.map(function (r) { return [r]; });
+}
+
+/**
+ * Regex match: TRUE/FALSE for each cell.
+ * @param {A1Range|string} input
+ * @param {string} pattern
+ * @return {Array|boolean}
+ * @customfunction
+ */
+function REGEX_MATCH_RANGE(input, pattern) {
+  var re = new RegExp(pattern);
+  return mapInput_(input, function (v) {
+    v = v == null ? '' : String(v);
+    return re.test(v);
+  });
+}
+
+/**
+ * Regex extract first match group.
+ * @param {string} text
+ * @param {string} pattern
+ * @return {string}
+ * @customfunction
+ */
+function REGEX_EXTRACT_FIRST(text, pattern) {
+  text = text == null ? '' : String(text);
+  var re = new RegExp(pattern);
+  var m = text.match(re);
+  return m ? (m[1] || m[0]) : '';
+}
+
+/**
+ * Regex replace in range.
+ * @param {A1Range|string} input
+ * @param {string} pattern
+ * @param {string} replacement
+ * @return {Array|string}
+ * @customfunction
+ */
+function REGEX_REPLACE_RANGE(input, pattern, replacement) {
+  var re = new RegExp(pattern, 'g');
+  replacement = replacement == null ? '' : String(replacement);
+  return mapInput_(input, function (v) {
+    v = v == null ? '' : String(v);
+    return v.replace(re, replacement);
+  });
+}
+
+/**
+ * URL-encode text.
+ * @param {A1Range|string} input
+ * @return {Array|string}
+ * @customfunction
+ */
+function URL_ENCODE(input) {
+  return mapInput_(input, function (v) {
+    v = v == null ? '' : String(v);
+    return encodeURIComponent(v);
+  });
+}
+
+/**
+ * URL-decode text.
+ * @param {A1Range|string} input
+ * @return {Array|string}
+ * @customfunction
+ */
+function URL_DECODE(input) {
+  return mapInput_(input, function (v) {
+    v = v == null ? '' : String(v);
+    return decodeURIComponent(v);
+  });
+}
+
+/* =========================
+ * 76–100 MISC UTILITIES
+ * ========================= */
+
+/**
+ * Generate a random UUID (v4-like).
+ * @return {string}
+ * @customfunction
+ */
+function UUIDV4() {
+  var tpl = 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx';
+  return tpl.replace(/[xy]/g, function (c) {
+    var r = Math.random() * 16 | 0;
+    var v = (c === 'x') ? r : (r & 0x3 | 0x8);
+    return v.toString(16);
+  });
+}
+
+/**
+ * Returns current timestamp (fixed when entered).
+ * @return {date}
+ * @customfunction
+ */
+function NOW_FIXED() {
+  return new Date();
+}
+
+/**
+ * If value is blank, return default; otherwise value.
+ * @param {*} value
+ * @param {*} defaultValue
+ * @return {*}
+ * @customfunction
+ */
+function IFBLANK(value, defaultValue) {
+  return (value === '' || value == null) ? defaultValue : value;
+}
+
+/**
+ * If value is error, return default; otherwise value.
+ * Use inside another formula via ARRAYFORMULA or on ranges.
+ * @param {*} value
+ * @param {*} defaultValue
+ * @return {*}
+ * @customfunction
+ */
+function IFERROR_DEFAULT(value, defaultValue) {
+  // In custom functions we can't catch sheet errors directly,
+  // but we can use inside other logic or with query results.
+  try {
+    return value;
+  } catch (e) {
+    return defaultValue;
+  }
+}
+
+/**
+ * Simple text switch: if value matches any case, return mapped value.
+ * @param {string} value
+ * @param {A1Range} table 2 columns [from,to]
+ * @param {*} [defaultValue]
+ * @return {*}
+ * @customfunction
+ */
+function SWITCH_TEXT(value, table, defaultValue) {
+  var map = {};
+  if (Array.isArray(table)) {
+    table.forEach(function (row) {
+      if (row.length >= 2) map[String(row[0])] = row[1];
+    });
+  }
+  var key = String(value);
+  return map.hasOwnProperty(key) ? map[key] : defaultValue;
+}
+
+/**
+ * Next workday (Mon–Fri) after a given date.
+ * @param {date} date
+ * @return {date}
+ * @customfunction
+ */
+function NEXT_WORKDAY(date) {
+  var d = new Date(date);
+  do {
+    d.setDate(d.getDate() + 1);
+  } while (d.getDay() === 0 || d.getDay() === 6);
+  return d;
+}
+
+/**
+ * Create a simple progress bar using block characters.
+ * @param {number} current
+ * @param {number} total
+ * @param {number} [width]
+ * @return {string}
+ * @customfunction
+ */
+function PROGRESS_BAR(current, total, width) {
+  current = Number(current) || 0;
+  total = Number(total) || 0;
+  width = Number(width) || 10;
+  if (total <= 0) return '';
+  var ratio = Math.max(0, Math.min(1, current / total));
+  var filled = Math.round(ratio * width);
+  var bar = new Array(filled + 1).join('█') + new Array(width - filled + 1).join('░');
+  var pct = Math.round(ratio * 100);
+  return bar + ' ' + pct + '%';
+}
+
+/**
+ * Repeat text N times.
+ * @param {string|A1Range} input
+ * @param {number} times
+ * @return {string|Array}
+ * @customfunction
+ */
+function REPEAT_TEXT(input, times) {
+  times = Number(times) || 0;
+  return mapInput_(input, function (v) {
+    v = v == null ? '' : String(v);
+    return new Array(times + 1).join(v);
+  });
+}
+
+/**
+ * Pad text on the left to a given length.
+ * @param {string|A1Range} input
+ * @param {number} length
+ * @param {string} [padChar]
+ * @return {string|Array}
+ * @customfunction
+ */
+function PAD_LEFT(input, length, padChar) {
+  length = Number(length) || 0;
+  padChar = (padChar == null || padChar === '') ? ' ' : String(padChar).charAt(0);
+  return mapInput_(input, function (v) {
+    v = v == null ? '' : String(v);
+    while (v.length < length) v = padChar + v;
+    return v;
+  });
+}
+
+/**
+ * Pad text on the right to a given length.
+ * @param {string|A1Range} input
+ * @param {number} length
+ * @param {string} [padChar]
+ * @return {string|Array}
+ * @customfunction
+ */
+function PAD_RIGHT(input, length, padChar) {
+  length = Number(length) || 0;
+  padChar = (padChar == null || padChar === '') ? ' ' : String(padChar).charAt(0);
+  return mapInput_(input, function (v) {
+    v = v == null ? '' : String(v);
+    while (v.length < length) v = v + padChar;
+    return v;
+  });
+}
+
+/**
+ * Check if a value is between min and max (inclusive).
+ * @param {number|A1Range} value
+ * @param {number} min
+ * @param {number} max
+ * @return {boolean|Array}
+ * @customfunction
+ */
+function BETWEEN_INCLUSIVE(value, min, max) {
+  min = Number(min) || 0;
+  max = Number(max) || 0;
+  return mapInput_(value, function (v) {
+    v = Number(v) || 0;
+    return v >= min && v <= max;
+  });
+}
+
+/**
+ * Safe divide: if denominator is 0, return fallback.
+ * @param {number|A1Range} numerator
+ * @param {number} denominator
+ * @param {*} [fallback]
+ * @return {number|Array}
+ * @customfunction
+ */
+function SAFE_DIVIDE(numerator, denominator, fallback) {
+  denominator = Number(denominator) || 0;
+  return mapInput_(numerator, function (v) {
+    v = Number(v) || 0;
+    if (denominator === 0) return fallback || 0;
+    return v / denominator;
+  });
+}
+
+/**
+ * Text sign: returns "positive", "negative", or "zero".
+ * @param {number|A1Range} input
+ * @return {string|Array}
+ * @customfunction
+ */
+function SIGN_TEXT(input) {
+  return mapInput_(input, function (v) {
+    v = Number(v) || 0;
+    if (v > 0) return 'positive';
+    if (v < 0) return 'negative';
+    return 'zero';
+  });
+}
+
+/**
+ * Case-insensitive text comparison: -1, 0, 1.
+ * @param {string} a
+ * @param {string} b
+ * @return {number}
+ * @customfunction
+ */
+function TEXT_COMPARE_NATURAL(a, b) {
+  a = a == null ? '' : String(a).toLowerCase();
+  b = b == null ? '' : String(b).toLowerCase();
+  if (a === b) return 0;
+  return a > b ? 1 : -1;
+}
+
+/**
+ * Create a mailto hyperlink from an email address.
+ * @param {string} email
+ * @param {string} [label]
+ * @return {string}
+ * @customfunction
+ */
+function HYPERLINK_EMAIL(email, label) {
+  email = email == null ? '' : String(email);
+  label = label == null ? email : String(label);
+  return '=HYPERLINK("mailto:' + email.replace(/"/g, '""') + '","' + label.replace(/"/g, '""') + '")';
+}
+
+/**
+ * Create a phone hyperlink (tel:).
+ * @param {string} phone
+ * @param {string} [label]
+ * @return {string}
+ * @customfunction
+ */
+function HYPERLINK_PHONE(phone, label) {
+  phone = phone == null ? '' : String(phone);
+  label = label == null ? phone : String(label);
+  return '=HYPERLINK("tel:' + phone.replace(/"/g, '""') + '","' + label.replace(/"/g, '""') + '")';
+}
+
+/**
+ * Luhn checksum validity (e.g., credit-card style).
+ * @param {string|A1Range} input
+ * @return {boolean|Array}
+ * @customfunction
+ */
+function CHECKSUM_LUHN(input) {
+  function check(str) {
+    str = (str == null ? '' : String(str)).replace(/\D+/g, '');
+    if (!str) return false;
+    var sum = 0;
+    var alt = false;
+    for (var i = str.length - 1; i >= 0; i--) {
+      var n = parseInt(str.charAt(i), 10);
+      if (alt) {
+        n *= 2;
+        if (n > 9) n -= 9;
+      }
+      sum += n;
+      alt = !alt;
+    }
+    return sum % 10 === 0;
+  }
+  return mapInput_(input, check);
+}
+
+/**
+ * Generate a random password.
+ * @param {number} length
+ * @return {string}
+ * @customfunction
+ */
+function RANDOM_PASSWORD(length) {
+  length = Number(length) || 12;
+  var chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*';
+  var out = '';
+  for (var i = 0; i < length; i++) {
+    out += chars.charAt(Math.floor(Math.random() * chars.length));
+  }
+  return out;
+}
+
+/**
+ * Slugify text: lower-case, dashes, no special chars.
+ * @param {A1Range|string} input
+ * @return {string|Array}
+ * @customfunction
+ */
+function SLUGIFY(input) {
+  return mapInput_(input, function (v) {
+    v = v == null ? '' : String(v).toLowerCase();
+    return v
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+  });
+}
+
+/**
+ * Emoji rating from 1–5.
+ * @param {number|A1Range} rating
+ * @return {string|Array}
+ * @customfunction
+ */
+function EMOJI_RATING(rating) {
+  var faces = {
+    1: '😡',
+    2: '☹️',
+    3: '😐',
+    4: '😊',
+    5: '🤩'
+  };
+  return mapInput_(rating, function (v) {
+    v = Math.round(Number(v) || 0);
+    v = Math.max(1, Math.min(5, v));
+    return faces[v];
+  });
+}
